@@ -10,7 +10,7 @@
 |---|---|
 | 會員登入 | http://localhost:8090 |
 | 芳療師登入 | http://localhost:8090/therapist.html |
-| Vue 示範頁（假資料） | http://localhost:8090/vue-demo.html |
+| Vue 示範頁 | http://localhost:8090/vue-demo.html |
 | 後端 API | http://localhost:8090/api/therapists |
 
 **芳療師帳號範例（用手機號碼登入；新資料庫是空的，第一次登入時找不到會跳出表單，現場建立即可）：**
