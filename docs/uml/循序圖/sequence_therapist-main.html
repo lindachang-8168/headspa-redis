@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>HeadSpa 循序圖：芳療師班表、服務狀態與取消預約</title>
+<style>* { margin: 0; padding: 0; } body { background: #fff; width: 1000px; } svg { display: block; }</style>
+</head>
+<body>
+<script>
+// 參與者 0 前端 / 1 控制器 / 2 預約服務 / 3 會員·芳療師服務 / 4 快取 / 5 資料庫
+window.SEQ = {
+  participants: [
+    { zh: '前端', en: 'therapist.html' },
+    { zh: '控制器', en: 'Controller' },
+    { zh: '預約服務', en: 'Appointment Service', hl: 'therapist' },
+    { zh: '會員／芳療師服務', en: 'User / Therapist' },
+    { zh: '快取', en: 'Redis' },
+    { zh: '資料庫', en: 'MySQL' },
+  ],
+  steps: [
+    { title: '步驟 3：芳療師查看班表（Redis 快取）', color: 'therapist', msgs: [
+      { f: 0, t: 1, label: 'GET /api/appointments/therapist/{id}' },
+      { f: 1, t: 2, label: 'findByTherapistId()（查芳療師預約）' },
+      { f: 2, t: 4, label: 'GET therapist:appointments:{id}（先讀快取）' },
+      { f: 4, t: 2, label: '[命中] 快取的預約清單，直接回傳', ret: true },
+      { f: 2, t: 5, label: '[未命中] SELECT appointments WHERE therapistId' },
+      { f: 2, t: 4, label: 'SET 快取（TTL 5 分鐘）', bold: true },
+      { f: 1, t: 0, label: '200 OK（預約清單）', ret: true },
+      { f: 0, t: 1, label: 'GET /api/users/{id}（逐筆查客戶）' },
+      { f: 1, t: 3, label: 'findById()（查會員）' },
+      { f: 3, t: 5, label: 'SELECT users' },
+      { f: 1, t: 0, label: '200 OK（客戶姓名、電話）', ret: true },
+    ]},
+    { title: '步驟 4：更新服務狀態', color: 'therapist', msgs: [
+      { f: 0, t: 1, label: 'PUT /api/appointments/{id}（CONFIRMED／COMPLETED）' },
+      { f: 1, t: 2, label: 'update()（修改預約）' },
+      { f: 2, t: 5, label: 'findById()（取出原預約）' },
+      { f: 2, t: 5, label: 'existsBy…AndIdNot()（時段檢查，排除自己）' },
+      { f: 2, t: 5, label: 'UPDATE appointments 狀態', bold: true },
+      { f: 2, t: 4, label: 'evictTherapistCache()（DEL 班表快取）' },
+      { f: 1, t: 0, label: '200 OK（狀態已更新）', ret: true },
+    ]},
+    { title: '步驟 5：取消預約（會員與芳療師共用）', color: 'shared', msgs: [
+      { f: 0, t: 1, label: 'PUT /api/appointments/{id}（status = CANCELLED）' },
+      { f: 1, t: 2, label: 'update()（修改預約）' },
+      { f: 2, t: 5, label: 'findById()（取出原預約）' },
+      { f: 2, self: true, label: 'checkTimeSlotAvailable()：狀態為已取消，略過時段檢查' },
+      { f: 2, t: 5, label: 'UPDATE appointments CANCELLED（已取消）', bold: true },
+      { f: 2, t: 4, label: 'evictTherapistCache()（DEL 班表快取）' },
+      { f: 1, t: 0, label: '200 OK（已取消，時段釋放）', ret: true },
+    ]},
+  ],
+  notes: [
+    '實線 = 呼叫，虛線 = 回應，粗箭頭 = 寫入快取或預約狀態；藍色 = 芳療師、綠色 = 共用，配色與權限表一致',
+    '會員也從 index.html 取消預約（只有已預約／已確認可取消），後端流程與步驟 5 相同',
+    'Redis 斷線時：讀快取失敗就直接查 MySQL，寫入與清除快取則略過，不影響預約資料',
+  ],
+};
+</script>
+<script src="sequence.js"></script>
+</body>
+</html>

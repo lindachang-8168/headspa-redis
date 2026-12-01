@@ -24,9 +24,23 @@
 
 會員端沒有預設帳號，直接輸入任意手機號碼登入，找不到會跳出註冊表單，現場建立新會員即可體驗。
 
+### 📸 畫面截圖
+
+**會員端：新增預約**（選芳療師、日期、時間送出預約，另有預約紀錄與修改資料分頁）
+
+![會員端新增預約](docs/images/users.png)
+
+**芳療師端：登入**（手機號碼登入，找不到會跳出表單現場建立帳號）
+
+![芳療師登入](docs/images/therapist.png)
+
+**Vue 示範頁**（卡片式功能選單，使用假資料、不連後端 API）
+
+![Vue 示範頁](docs/images/vue-demo.png)
+
 ## 🏗 系統架構
 
-![系統架構圖](docs/architecture.png)
+![系統架構圖](docs/uml/分層結構圖/architecture.png)
 
 - **前端**：純 HTML / CSS / JavaScript（無框架），用 `fetch` 呼叫後端 REST API，放在 `src/main/resources/static`，由 Spring Boot 直接提供（同網域，不需處理 CORS）；另附 Vue 3 示範頁 `vue-demo.html`（卡片式介面、客戶姓名遮罩，使用假資料、不連後端）
 - **後端**：Spring Boot 3 + Spring Data JPA + Spring Data Redis

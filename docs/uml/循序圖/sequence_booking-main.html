@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>HeadSpa 循序圖：會員登入與建立預約</title>
+<style>* { margin: 0; padding: 0; } body { background: #fff; width: 1000px; } svg { display: block; }</style>
+</head>
+<body>
+<script>
+// 參與者 0 前端 / 1 控制器 / 2 預約服務 / 3 會員·芳療師服務 / 4 快取 / 5 資料庫
+window.SEQ = {
+  participants: [
+    { zh: '前端', en: 'index.html' },
+    { zh: '控制器', en: 'Controller' },
+    { zh: '預約服務', en: 'Appointment Service', hl: 'member' },
+    { zh: '會員／芳療師服務', en: 'User / Therapist' },
+    { zh: '快取', en: 'Redis' },
+    { zh: '資料庫', en: 'MySQL' },
+  ],
+  steps: [
+    { title: '步驟 1：會員登入／註冊', color: 'member', msgs: [
+      { f: 0, t: 1, label: 'GET /api/users（取得全部會員）' },
+      { f: 1, t: 3, label: 'findAll()（查全部會員）' },
+      { f: 3, t: 5, label: 'SELECT users' },
+      { f: 1, t: 0, label: '200 OK（會員清單）', ret: true },
+      { f: 0, self: true, label: 'normalizePhone() 在前端比對手機號碼' },
+      { f: 0, t: 1, label: '[找不到] POST /api/users（現場註冊）' },
+      { f: 1, t: 3, label: 'save()（建立會員）' },
+      { f: 3, t: 5, label: 'INSERT users' },
+      { f: 1, t: 0, label: '200 OK（新會員）', ret: true },
+    ]},
+    { title: '步驟 2：建立預約（時段檢查）', color: 'member', msgs: [
+      { f: 0, t: 1, label: 'POST /api/appointments（status = PENDING）' },
+      { f: 1, t: 2, label: 'save()（建立預約）' },
+      { f: 2, t: 5, label: 'existsBy…StatusNot()（同芳療師、同日、同時段有有效預約嗎？）' },
+      { f: 2, t: 1, label: '[已被占] 拋出 TimeSlotConflictException', ret: true, color: 'system' },
+      { f: 1, t: 0, label: '409 Conflict（請選擇其他時段）', ret: true, color: 'system' },
+      { f: 2, t: 5, label: '[可預約] INSERT appointments PENDING（已預約）', bold: true },
+      { f: 2, t: 4, label: 'evictTherapistCache()（DEL 芳療師班表快取）' },
+      { f: 1, t: 0, label: '200 OK（預約成功）', ret: true },
+    ]},
+  ],
+  notes: [
+    '實線 = 呼叫，虛線 = 回應，粗箭頭 = 寫入預約紀錄；紫色 = 會員、橘色 = 系統（時段衝突），配色與權限表一致',
+    '已取消（CANCELLED）的預約不佔用時段；Redis 斷線時略過清除快取，預約仍會存進 MySQL',
+    '目前沒有登入驗證：前端抓全部會員清單後自己比對手機號碼',
+  ],
+};
+</script>
+<script src="sequence.js"></script>
+</body>
+</html>
