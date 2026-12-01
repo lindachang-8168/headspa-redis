@@ -34,7 +34,7 @@
 
 ![芳療師登入](docs/images/therapist.png)
 
-**Vue 示範頁**（卡片式功能選單，使用假資料、不連後端 API）
+**Vue 示範頁**（卡片式功能選單，使用示範頁、不連後端 API）
 
 ![Vue 示範頁](docs/images/vue-demo.png)
 
@@ -42,7 +42,7 @@
 
 ![系統架構圖](docs/uml/分層結構圖/architecture.png)
 
-- **前端**：純 HTML / CSS / JavaScript（無框架），用 `fetch` 呼叫後端 REST API，放在 `src/main/resources/static`，由 Spring Boot 直接提供（同網域，不需處理 CORS）；另附 Vue 3 示範頁 `vue-demo.html`（卡片式介面、客戶姓名遮罩，使用假資料、不連後端）
+- **前端**：純 HTML / CSS / JavaScript（無框架），用 `fetch` 呼叫後端 REST API，放在 `src/main/resources/static`，由 Spring Boot 直接提供（同網域，不需處理 CORS）；另附 Vue 3 示範頁 `vue-demo.html`（卡片式介面、客戶姓名遮罩，使用示範頁、不連後端）
 - **後端**：Spring Boot 3 + Spring Data JPA + Spring Data Redis
 - **資料庫**：MySQL 8.4（會員、芳療師、預約資料）
 - **快取**：Redis 7（芳療師的預約查詢結果快取，5 分鐘 TTL，並支援 Redis 斷線時自動降級直接查資料庫）
