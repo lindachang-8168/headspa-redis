@@ -1,0 +1,47 @@
+name: Deploy Vue 示範頁 to GitHub Pages
+
+# 只發佈 src/main/resources/static/vue-demo.html（使用示範資料、不連後端），不另外複製一份檔案
+# 第一次使用前：repo Settings → Pages → Source 選「GitHub Actions」
+# 網址：https://lindachang-8168.github.io/headspa-redis/vue-demo.html
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - src/main/resources/static/vue-demo.html
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 準備要發佈的檔案
+        run: |
+          mkdir -p _site
+          cp src/main/resources/static/vue-demo.html _site/vue-demo.html
+          # 網站根目錄也顯示示範頁
+          cp src/main/resources/static/vue-demo.html _site/index.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
