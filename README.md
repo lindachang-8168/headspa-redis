@@ -5,6 +5,8 @@
 ## 🌐 Demo
 
 > 原本部署在 AWS EC2 的線上版本已停用，請依下方「🚀 本機執行」用 Docker 一鍵啟動後瀏覽。
+>
+> **線上 Vue 示範頁（使用示範資料、不連後端）**：https://lindachang-8168.github.io/headspa-redis/vue-demo.html
 
 | 頁面 | 網址（本機） |
 |---|---|
